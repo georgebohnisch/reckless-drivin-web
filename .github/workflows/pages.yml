@@ -25,21 +25,21 @@ jobs:
           actions-cache-folder: emsdk-cache
       - name: Build
         run: make
-      - name: Add GoatCounter (only when the GOATCOUNTER_URL variable is set)
-        if: ${{ vars.GOATCOUNTER_URL != '' }}
+      - name: Add Umami (only when the UMAMI_WEBSITE_ID variable is set)
+        if: ${{ vars.UMAMI_WEBSITE_ID != '' }}
         env:
-          GOATCOUNTER_URL: ${{ vars.GOATCOUNTER_URL }}
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
         run: |
           python3 - <<'PY'
           import html, os
-          tag = ('<script data-goatcounter="%s" async src="https://gc.zgo.at/count.js"></script>'
-                 % html.escape(os.environ["GOATCOUNTER_URL"]))
+          tag = ('<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>'
+                 % html.escape(os.environ["UMAMI_WEBSITE_ID"]))
           for path in ("dist/index.html", "dist/about.html"):
               with open(path) as f:
                   text = f.read()
-              assert "</body>" in text, path
+              assert "</head>" in text, path
               with open(path, "w") as f:
-                  f.write(text.replace("</body>", tag + "</body>", 1))
+                  f.write(text.replace("</head>", tag + "</head>", 1))
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

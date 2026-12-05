@@ -64,8 +64,8 @@ Gamepad API. The menus also work with the mouse.
 for example GitHub Pages, Netlify or Cloudflare Pages. Serve `.wasm` as
 `application/wasm`, and enable gzip or Brotli if the host offers it.
 
-The deploy workflow adds a GoatCounter script to the published pages when the
-repository variable `GOATCOUNTER_URL` is set. The source and local builds
+The deploy workflow adds an Umami analytics script to the published pages when
+the repository variable `UMAMI_WEBSITE_ID` is set. The source and local builds
 contain no tracking.
 
 ## How it works
