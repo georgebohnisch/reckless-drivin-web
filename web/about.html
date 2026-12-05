@@ -18,12 +18,20 @@
     He published its source code and game data under the MIT License in 2019 at
     <a href="https://github.com/jechter/RecklessDrivin">github.com/jechter/RecklessDrivin</a>,
     and released a free registration key when the game became freeware.</p>
-  <p>This web version runs the original C game code compiled to WebAssembly with Emscripten.
-    It is built on the SDL2 port by Darren Cohen,
-    <a href="https://github.com/DarrCoh/reckless-drivin-sdl">github.com/DarrCoh/reckless-drivin-sdl</a>.
-    LZRW3-A decompression is by Ross Williams (public domain).</p>
-  <p>Web port by George B&ouml;hnisch. Source code:
+  <h2>The web port</h2>
+  <p>This browser version was made by George B&ouml;hnisch. It runs Jonas Echterhoff's original
+    C game code, with its physics, traffic AI and software renderer, compiled to WebAssembly with
+    Emscripten. Nothing was rewritten in JavaScript, so the game plays exactly as it did in 2000.</p>
+  <p>Bringing it to the web meant teaching a game built around its own blocking loops to share the
+    browser: every frame now hands control back to the page, the game clock pauses while the tab is
+    in the background, saves are kept in the browser's own storage, and the page handles scaling,
+    fullscreen and audio start-up. The source code is at
     <a href="https://github.com/georgebohnisch/reckless-drivin-web">github.com/georgebohnisch/reckless-drivin-web</a>.</p>
+  <h2>Built on</h2>
+  <p>The web port builds on the SDL2 port by Darren Cohen,
+    <a href="https://github.com/DarrCoh/reckless-drivin-sdl">github.com/DarrCoh/reckless-drivin-sdl</a>,
+    which replaced the classic Mac OS graphics, sound, input and resource code with SDL2.
+    LZRW3-A decompression is by Ross Williams (public domain).</p>
   <p>Saves (preferences, high scores and lap records) are kept in this browser only.</p>
   <h2>License</h2>
 <pre>Copyright (c) 2000 jonas echterhoff
