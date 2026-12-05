@@ -32,10 +32,11 @@ release: $(OUT)/index.html
 debug: CFLAGS := $(COMMON_FLAGS) $(DEBUG_FLAGS)
 debug: $(OUT)/index.html
 
-$(OUT)/index.html: $(SRC) $(wildcard game/include/*.h) web/shell.html web/pre.js web/about.html assets/Data Makefile
+$(OUT)/index.html: $(SRC) $(wildcard game/include/*.h) web/shell.html web/pre.js web/about.html $(wildcard web/fonts/*) assets/Data Makefile
 	@mkdir -p $(OUT)
 	$(EMCC) $(SRC) $(INCLUDES) $(CFLAGS) $(LINK_FLAGS) -o $@
 	cp web/about.html assets/icon.png $(OUT)/
+	cp -r web/fonts $(OUT)/
 
 serve:
 	cd $(OUT) && python3 -m http.server 8080
