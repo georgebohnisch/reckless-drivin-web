@@ -19,13 +19,12 @@
     <a href="https://github.com/jechter/RecklessDrivin">github.com/jechter/RecklessDrivin</a>,
     and released a free registration key when the game became freeware.</p>
   <h2>The web port</h2>
-  <p>This browser version was made by George B&ouml;hnisch. It runs Jonas Echterhoff's original
-    C game code, with its physics, traffic AI and software renderer, compiled to WebAssembly with
-    Emscripten. Nothing was rewritten in JavaScript, so the game plays exactly as it did in 2000.</p>
-  <p>Bringing it to the web meant teaching a game built around its own blocking loops to share the
-    browser: every frame now hands control back to the page, the game clock pauses while the tab is
-    in the background, saves are kept in the browser's own storage, and the page handles scaling,
-    fullscreen and audio start-up. The source code is at
+  <p>Web port by George B&ouml;hnisch. The original C game code (physics, traffic AI and
+    software renderer) is compiled to WebAssembly with Emscripten; none of it was rewritten in
+    JavaScript.</p>
+  <p>Changes for the browser: the game yields to the browser once per frame, the game clock
+    stops while the tab is hidden, preferences and high scores are saved in IndexedDB, and the
+    page handles scaling, fullscreen and starting audio. Source code:
     <a href="https://github.com/georgebohnisch/reckless-drivin-web">github.com/georgebohnisch/reckless-drivin-web</a>.</p>
   <h2>Built on</h2>
   <p>The web port builds on the SDL2 port by Darren Cohen,
