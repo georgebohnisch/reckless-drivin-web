@@ -35,6 +35,10 @@
     <a href="https://github.com/DarrCoh/reckless-drivin-sdl">github.com/DarrCoh/reckless-drivin-sdl</a>,
     which replaced the classic Mac OS graphics, sound, input and resource code with SDL2.
     LZRW3-A decompression is by Ross Williams (public domain).</p>
+  <p>Nate Craddock's <a href="https://github.com/natecraddock/open-reckless-drivin">Open Reckless Drivin'</a>
+    project and <a href="https://nathancraddock.com/blog/open-reckless-drivin/">blog posts</a> worked out
+    how the game's data file is compressed, encrypted and laid out. The SDL2 port, and so this web
+    port, relies on that work.</p>
   <p>Saves (preferences, high scores and lap records) are kept in this browser only.</p>
   <h2>License</h2>
 <pre>Copyright (c) 2000 jonas echterhoff
@@ -57,5 +61,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
+  <script>
+    // Inside the game page's panel: Back and Esc close the panel instead of
+    // loading the game again.
+    if (/[?&]embed=1/.test(location.search) && window.parent !== window) {
+      var back = document.querySelector('.back');
+      function close(e) { if (e) e.preventDefault(); window.parent.postMessage('rd-close-panel', location.origin); }
+      back.addEventListener('click', close);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(e); });
+      // Links to other sites open in a new tab so the game stays open.
+      document.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    }
+  </script>
 </body>
 </html>

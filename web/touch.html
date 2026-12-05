@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Touch controls - Reckless Drivin' for the web</title>
+  <style>
+    body { max-width: 680px; margin: 40px auto; padding: 0 20px; background: #111; color: #ddd;
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    h1 { color: #ffb000; }
+    @media (max-width: 640px) { h1 { margin-top: 64px; } }
+    .back { position: fixed; top: 16px; right: 16px; background: #222; color: #ddd; border: 1px solid #555;
+      border-radius: 6px; padding: 8px 16px; font-size: 15px; text-decoration: none; }
+    .back:hover { background: #333; border-color: #ffb000; color: #fff; }
+    fieldset { border: 1px solid #3a3a3a; border-radius: 10px; padding: 12px 16px; margin: 0 0 18px; }
+    legend { color: #fff; font-weight: 600; padding: 0 6px; }
+    label { display: block; padding: 8px 0; cursor: pointer; }
+    label small { display: block; color: #999; margin-left: 28px; }
+    input[type=radio] { accent-color: #ffb000; width: 18px; height: 18px; vertical-align: -3px; margin-right: 8px; }
+    /* Preview: a landscape phone screen with the controls drawn in place. */
+    .preview { position: relative; aspect-ratio: 2 / 1; background: #000; border: 2px solid #333; border-radius: 14px;
+      overflow: hidden; margin: 6px 0 18px; }
+    .preview .game { position: absolute; left: 19%; right: 19%; top: 0; bottom: 0; background: #2d5a27; }
+    .preview .road { position: absolute; left: 42%; right: 42%; top: 0; bottom: 0; background: #666; }
+    .preview div.c { position: absolute; bottom: 6%; display: flex; gap: 4px; align-items: flex-end; }
+    .preview .l { left: 3%; } .preview .r { right: 3%; }
+    .preview span { display: flex; align-items: center; justify-content: center; color: #eee; font-size: 11px;
+      background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.5); border-radius: 999px; }
+    .col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .stick { width: 64px; height: 64px; } .pad { width: 30px; height: 30px; }
+    .btn { width: 32px; height: 32px; } .wide { width: 34px; height: 20px; }
+    .steer { width: 34px; height: 36px; } .pedal { width: 38px; height: 34px; }
+    p.note { color: #999; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="./">Back to the game</a>
+  <h1>Touch controls</h1>
+  <p>Choose how the on-screen controls are laid out on a phone or tablet. The choice is saved in
+    this browser and applies to an open game right away.</p>
+
+  <fieldset>
+    <legend>Layout</legend>
+    <label><input type="radio" name="mode" value="split">Split pads
+      <small>Left and right steering on one side, gas and brake on the other.</small></label>
+    <label><input type="radio" name="mode" value="stick">Thumbstick
+      <small>One stick for gas, brake and steering. The other buttons are on the other side.</small></label>
+  </fieldset>
+
+  <fieldset>
+    <legend id="side-legend">Stick position</legend>
+    <label><input type="radio" name="side" value="left"><span id="side-left">Left</span></label>
+    <label><input type="radio" name="side" value="right"><span id="side-right">Right</span></label>
+  </fieldset>
+
+  <fieldset id="haptics" hidden>
+    <legend>Vibration</legend>
+    <label><input type="radio" name="haptics" value="on">On
+      <small>A short vibration when you press a control.</small></label>
+    <label><input type="radio" name="haptics" value="off">Off</label>
+  </fieldset>
+
+  <div class="preview" aria-hidden="true">
+    <div class="game"><div class="road"></div></div>
+    <div class="c l" id="pl"></div>
+    <div class="c r" id="pr"></div>
+  </div>
+  <p class="note">Pause and Quit are always in the top corners. Taps on the game itself work in the menus.</p>
+
+  <script>
+    var KEY = 'rd-touch-layout';
+    var cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    if (cfg.mode !== 'stick') cfg.mode = 'split';
+    if (cfg.side !== 'left') cfg.side = 'right';
+
+    function span(cls, text) { var s = document.createElement('span'); s.className = cls; s.textContent = text || ''; return s; }
+    function col() { var d = document.createElement('div'); d.className = 'col'; for (var i = 0; i < arguments.length; i++) d.appendChild(arguments[i]); return d; }
+    function row() { var d = document.createElement('div'); d.style.display = 'flex'; d.style.gap = '4px'; for (var i = 0; i < arguments.length; i++) d.appendChild(arguments[i]); return d; }
+
+    function render() {
+      document.querySelector('input[name=mode][value=' + cfg.mode + ']').checked = true;
+      document.querySelector('input[name=side][value=' + cfg.side + ']').checked = true;
+      var split = cfg.mode === 'split';
+      document.getElementById('side-legend').textContent = split ? 'Steering position' : 'Stick position';
+      document.getElementById('side-left').textContent = split ? 'Steering on the left, gas and brake on the right' : 'Stick on the left';
+      document.getElementById('side-right').textContent = split ? 'Steering on the right, gas and brake on the left' : 'Stick on the right';
+
+      var main, other;
+      if (split) {
+        main = col(row(span('wide', 'Mine'), span('wide', 'Missile')), row(span('steer', '◀'), span('steer', '▶')));
+        var extras = col(span('btn', 'Boost'), span('btn', 'Hand'));
+        var pedals = col(span('pedal', '▲'), span('pedal', '▼'));
+        other = cfg.side === 'left' ? row(extras, pedals) : row(pedals, extras);
+      } else {
+        main = span('stick', 'Stick');
+        other = col(row(span('wide', 'Mine'), span('wide', 'Missile')), row(span('btn', 'Boost'), span('btn', 'Hand')));
+      }
+      var pl = document.getElementById('pl'), pr = document.getElementById('pr');
+      pl.textContent = ''; pr.textContent = '';
+      (cfg.side === 'left' ? pl : pr).appendChild(main);
+      (cfg.side === 'left' ? pr : pl).appendChild(other);
+    }
+
+    // Vibration is only offered where the browser supports it. iPhone and
+    // iPad browsers do not.
+    var HKEY = 'rd-touch-haptics';
+    if (typeof navigator.vibrate === 'function') {
+      var hv = 'on';
+      try { if (localStorage.getItem(HKEY) === 'off') hv = 'off'; } catch (e) {}
+      document.querySelector('input[name=haptics][value=' + hv + ']').checked = true;
+      document.getElementById('haptics').hidden = false;
+    }
+
+    document.addEventListener('change', function (e) {
+      if (e.target.name === 'haptics') {
+        try { localStorage.setItem(HKEY, e.target.value); } catch (err) {}
+        if (e.target.value === 'on') try { navigator.vibrate(12); } catch (err) {}
+        return;
+      }
+      if (e.target.name === 'mode') cfg.mode = e.target.value;
+      if (e.target.name === 'side') cfg.side = e.target.value;
+      try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (err) {}
+      render();
+    });
+    render();
+  </script>
+  <script>
+    // Inside the game page's panel: Back and Esc close the panel instead of
+    // loading the game again.
+    if (/[?&]embed=1/.test(location.search) && window.parent !== window) {
+      var back = document.querySelector('.back');
+      function close(e) { if (e) e.preventDefault(); window.parent.postMessage('rd-close-panel', location.origin); }
+      back.addEventListener('click', close);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(e); });
+      // Links to other sites open in a new tab so the game stays open.
+      document.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    }
+  </script>
+</body>
+</html>

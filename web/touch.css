@@ -1,0 +1,128 @@
+/* Touch controls. Shown only on touch screens (or with ?touch=1), and only
+   while a game is running. The layer covers the page but lets taps through
+   everywhere except on the buttons, so the game area keeps its size. */
+#touch { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 5;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.touch-on.playing #touch { display: block; }
+body.touch-on { touch-action: none; }
+#touch .pad, #touch .btn { position: absolute; pointer-events: auto; touch-action: none;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255, 255, 255, .85); font: 600 13px/1 system-ui, -apple-system, sans-serif;
+  background: rgba(255, 255, 255, .10); border: 2px solid rgba(255, 255, 255, .35); }
+#touch .on { background: rgba(255, 176, 0, .35); border-color: rgba(255, 176, 0, .9); color: #fff; }
+
+#touch .arrow { width: 0; height: 0; border: 14px solid transparent; }
+
+/* Groups sit in the bottom corners; .touch-right mirrors them. */
+#touch .stick, #touch .actions, #touch .steerside, #touch .pedalside { position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom)); }
+#touch .stick, #touch .steerside { left: max(20px, env(safe-area-inset-left)); }
+#touch .actions, #touch .pedalside { right: max(20px, env(safe-area-inset-right)); }
+body.touch-right #touch .stick, body.touch-right #touch .steerside { left: auto; right: max(20px, env(safe-area-inset-right)); }
+body.touch-right #touch .actions, body.touch-right #touch .pedalside { right: auto; left: max(20px, env(safe-area-inset-left)); }
+body.touch-split #touch .stick, body.touch-split #touch .actions { display: none; }
+body:not(.touch-split) #touch .steerside, body:not(.touch-split) #touch .pedalside { display: none; }
+
+/* Thumbstick. */
+#touch .stick { pointer-events: auto; touch-action: none; width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(255, 255, 255, .08); border: 2px solid rgba(255, 255, 255, .35); }
+#touch .stick::before, #touch .stick::after { content: ''; position: absolute; background: rgba(255, 255, 255, .18); }
+#touch .stick::before { left: 50%; top: 10%; bottom: 10%; width: 2px; margin-left: -1px; }
+#touch .stick::after { top: 50%; left: 10%; right: 10%; height: 2px; margin-top: -1px; }
+#touch .stick.on { border-color: rgba(255, 176, 0, .9); }
+#touch .knob { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border-radius: 50%; background: rgba(255, 255, 255, .28); border: 2px solid rgba(255, 255, 255, .6);
+  z-index: 1; pointer-events: none; }
+#touch .stick.on .knob { background: rgba(255, 176, 0, .45); border-color: rgba(255, 176, 0, .95); }
+
+/* Thumbstick layout: actions as a 2 by 2 group. */
+#touch .actions { display: grid; grid-template-columns: 72px 72px; gap: 12px; }
+#touch .btn { position: static; }
+#touch .actions .btn, #touch .extras .btn { width: 72px; height: 72px; border-radius: 50%; }
+#touch .mine, #touch .missile { width: 72px; height: 48px; border-radius: 24px; align-self: end; }
+
+/* Split layout: steering pad with mine and missile above it. */
+#touch .steerside { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+#touch .weapons { display: flex; gap: 12px; }
+#touch .steer { display: flex; gap: 8px; width: 184px; height: 88px; pointer-events: auto; touch-action: none; }
+#touch .steer .half { flex: 1; border-radius: 44px; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .10); border: 2px solid rgba(255, 255, 255, .35); }
+#touch .steer .half.on { background: rgba(255, 176, 0, .35); border-color: rgba(255, 176, 0, .9); }
+#touch .steer .l .arrow { border-right: 22px solid rgba(255, 255, 255, .85); border-left: 0; }
+#touch .steer .r .arrow { border-left: 22px solid rgba(255, 255, 255, .85); border-right: 0; }
+
+/* Split layout: gas over brake on the outer edge, boost and handbrake inside. */
+#touch .pedalside { display: flex; gap: 12px; align-items: flex-end; }
+body.touch-right #touch .pedalside { flex-direction: row-reverse; }
+#touch .extras, #touch .pedals { display: flex; flex-direction: column; gap: 12px; }
+#touch .gas { width: 88px; height: 96px; border-radius: 44px; }
+#touch .brake { width: 88px; height: 80px; border-radius: 40px; }
+#touch .gas .arrow { border-bottom: 22px solid rgba(255, 255, 255, .85); border-top: 0; }
+#touch .brake .arrow { border-top: 22px solid rgba(255, 255, 255, .85); border-bottom: 0; }
+
+/* Pause and quit in the top corners. */
+#touch .pause, #touch .quit { position: absolute; top: max(12px, env(safe-area-inset-top));
+  width: 64px; height: 36px; border-radius: 18px; }
+#touch .pause { left: max(12px, env(safe-area-inset-left)); }
+#touch .quit { right: max(12px, env(safe-area-inset-right)); }
+
+/* Smaller controls on short landscape screens. */
+@media (max-height: 420px) {
+  #touch .stick { width: 128px; height: 128px; }
+  #touch .knob { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+  #touch .actions { grid-template-columns: 60px 60px; gap: 10px; }
+  #touch .actions .btn, #touch .extras .btn { width: 60px; height: 60px; }
+  #touch .mine, #touch .missile { width: 60px; height: 40px; }
+  #touch .steer { width: 152px; height: 72px; }
+  #touch .steerside, #touch .weapons, #touch .pedalside, #touch .extras, #touch .pedals { gap: 10px; }
+  #touch .gas { width: 72px; height: 80px; }
+  #touch .brake { width: 72px; height: 64px; }
+}
+
+/* Portrait phones are narrow: put boost and handbrake in a row above the
+   gas and brake. */
+@media (orientation: portrait) {
+  #touch .pedalside, body.touch-right #touch .pedalside { flex-direction: column; align-items: flex-end; }
+  body.touch-right #touch .pedalside { align-items: flex-start; }
+  #touch .extras { flex-direction: row; }
+  #touch .extras .btn { width: 60px; height: 60px; }
+}
+
+/* While touch controls are on, the page buttons move out from under the gas
+   button: top center in portrait (empty space above the game), and stacked
+   under Pause in landscape (the empty bar left of the game). */
+body.touch-on #toolbar.corner { right: auto; left: 50%; bottom: auto; top: max(10px, env(safe-area-inset-top));
+  transform: translateX(-50%); }
+body.touch-on #toolbar.corner a, body.touch-on #toolbar.corner button { white-space: nowrap; }
+@media (orientation: landscape) {
+  body.touch-on #toolbar.corner { left: max(12px, env(safe-area-inset-left)); top: max(64px, calc(env(safe-area-inset-top) + 52px));
+    transform: none; flex-direction: column; align-items: flex-start; }
+}
+/* In fullscreen on touch, the fullscreen bar takes the toolbar's place:
+   under Pause in landscape, below Pause and Quit in portrait. */
+body.touch-on #fsbar { top: max(58px, calc(env(safe-area-inset-top) + 46px)); }
+@media (orientation: landscape) {
+  body.touch-on #fsbar { left: max(12px, env(safe-area-inset-left)); top: max(64px, calc(env(safe-area-inset-top) + 52px));
+    transform: none; flex-direction: column; align-items: flex-start; }
+}
+#touch-hint { display: none; color: #e6e6e6; font-size: 15px; max-width: 420px; padding: 12px 18px;
+  background: rgba(17, 17, 17, .92); border: 1px solid #3a3a3a; border-radius: 10px; }
+body.touch-on #touch-hint { display: block; }
+body.touch-on #keys { display: none; }
+/* Portrait: page buttons go below Pause and Quit. */
+@media (orientation: portrait) {
+  body.touch-on #toolbar.corner { top: max(58px, calc(env(safe-area-inset-top) + 46px)); }
+}
+/* Touch controls link in the fullscreen bar, styled like its buttons. */
+#fsbar a { background: #222; color: #ddd; border: 1px solid #444; border-radius: 4px;
+  padding: 5px 10px; font-size: 14px; text-decoration: none; white-space: nowrap; }
+
+/* Keyboard: an invisible text field that only brings up the phone keyboard.
+   16px text stops iPhone Safari zooming in on focus. While the keyboard is
+   up, only Pause and Quit (top corners, above the keyboard) stay. */
+#kbform { position: fixed; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0;
+  pointer-events: none; z-index: -1; }
+#kbform input { font-size: 16px; width: 1px; height: 1px; border: 0; padding: 0; }
+body.text-prompt #touch > :not(.pause):not(.quit) { display: none !important; }
+/* The Keyboard button is only useful once the game has started. */
+#toolbar:not(.corner) .kb-open { display: none; }

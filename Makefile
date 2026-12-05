@@ -32,14 +32,18 @@ release: $(OUT)/index.html
 debug: CFLAGS := $(COMMON_FLAGS) $(DEBUG_FLAGS)
 debug: $(OUT)/index.html
 
-$(OUT)/index.html: $(SRC) $(wildcard game/include/*.h) web/shell.html web/pre.js web/about.html $(wildcard web/fonts/*) assets/Data Makefile
+$(OUT)/index.html: $(SRC) $(wildcard game/include/*.h) web/shell.html web/pre.js web/about.html web/touch.html web/touch.js web/touch.css web/stamp.py $(wildcard web/fonts/*) assets/Data Makefile
 	@mkdir -p $(OUT)
 	$(EMCC) $(SRC) $(INCLUDES) $(CFLAGS) $(LINK_FLAGS) -o $@
-	cp web/about.html assets/icon.png $(OUT)/
+	cp web/about.html web/touch.html web/touch.js web/touch.css assets/icon.png $(OUT)/
 	cp -r web/fonts $(OUT)/
+	@# Tag every file reference with a build id so browsers never mix builds.
+	python3 web/stamp.py $(OUT)
 
+# Local server on port 8080, reachable from other devices on the network.
+# It tells browsers to check for changed files instead of reusing cached ones.
 serve:
-	cd $(OUT) && python3 -m http.server 8080
+	python3 web/serve.py $(OUT) 8080
 
 clean:
 	rm -rf $(OUT)

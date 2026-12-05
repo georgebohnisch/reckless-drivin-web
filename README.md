@@ -129,6 +129,11 @@ Every change to the vendored code is guarded by `#ifdef __EMSCRIPTEN__`, so
   [jechter/RecklessDrivin](https://github.com/jechter/RecklessDrivin).
 - SDL2 port: Copyright (c) 2026 Darren Cohen, MIT License,
   [DarrCoh/reckless-drivin-sdl](https://github.com/DarrCoh/reckless-drivin-sdl).
+- Data formats: Nate Craddock's
+  [Open Reckless Drivin'](https://github.com/natecraddock/open-reckless-drivin)
+  project and [blog posts](https://nathancraddock.com/blog/open-reckless-drivin/)
+  worked out how the game's data file is compressed, encrypted and laid out.
+  The SDL2 port, and so this web port, relies on that work.
 - LZRW3-A decompressor: Ross Williams, public domain.
 - Web port: George Böhnisch.
 
