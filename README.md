@@ -14,7 +14,7 @@ Play it at [www.recklessdrivin.com](https://www.recklessdrivin.com).
 All 10 levels, every menu screen, high scores, preferences, key remapping and
 gamepad support carry over from the SDL2 port this is built on. The game logic
 and renderer are the original C code, so the physics and graphics match the
-original game.
+original game. On phones and tablets the page adds on-screen touch controls.
 
 ## Play locally
 
@@ -37,7 +37,7 @@ Later builds take about 20 seconds.
 | --- | --- |
 | `make` | Optimised build (`-O3`, LTO) into `dist/` |
 | `make debug` | Build with assertions and heap checks (`-sASSERTIONS=2 -sSAFE_HEAP=1`) |
-| `make serve` | Serves `dist/` on port 8080 |
+| `make serve` | Serves `dist/` on port 8080, with caching turned off |
 | `make clean` | Removes `dist/` |
 
 ## Controls
@@ -57,10 +57,32 @@ Later builds take about 20 seconds.
 Driving keys can be remapped in Preferences. Gamepads work through the browser
 Gamepad API. The menus also work with the mouse.
 
+### Touch controls
+
+On a touch device the page shows on-screen controls during a race (add
+`?touch=1` to the URL to show them anywhere, `?touch=0` to hide them). Taps on
+the game work in the menus. The controls send the same key events as a
+keyboard, so the game code is unchanged.
+
+- **Layouts.** The Touch controls page offers two layouts. Split pads (the
+  default) has steering on one side and gas and brake on the other. Thumbstick
+  has one stick for gas, brake and steering. Either can be flipped left to
+  right. The choice is saved in the browser.
+- **Buttons.** Mine, missile, kickdown and handbrake have their own buttons.
+  Pause and Quit are in the top corners.
+- **Vibration.** Controls give a short vibration when pressed, where the
+  browser supports it (Android). It can be turned off on the Touch controls page.
+- **Keyboard.** During a game, the Keyboard button opens the phone keyboard
+  and passes what you type to the game, for entering a high score name.
+- **Fullscreen.** In fullscreen the game can be kept at 4:3 or stretched to
+  fill the screen. The choice is remembered.
+
 ## Hosting
 
 `dist/` is a static site: `index.html`, `index.js`, `index.wasm`, `index.data`
-(the game data, 5.8 MB), `about.html` and `icon.png`. Any static host works,
+(the game data, 5.8 MB), `about.html`, `touch.html`, `touch.js`, `touch.css`,
+`fonts/` and `icon.png`. The build tags every file reference with a build id
+(`?v=...`), so browsers never mix cached files from different builds. Any static host works,
 for example GitHub Pages, Netlify or Cloudflare Pages. Serve `.wasm` as
 `application/wasm`, and enable gzip or Brotli if the host offers it.
 
@@ -111,12 +133,22 @@ Every change to the vendored code is guarded by `#ifdef __EMSCRIPTEN__`, so
 | `web/shell.html` | The page: canvas scaling, start overlay, fullscreen, buttons |
 | `web/pre.js` | Mounts IndexedDB storage at `/save` before the game starts |
 | `web/about.html` | Credits and license page |
+| `web/touch.js`, `web/touch.css` | On-screen touch controls, Keyboard button |
+| `web/touch.html` | Touch controls settings page |
+| `web/stamp.py` | Tags file references in `dist/index.html` with a build id |
+| `web/serve.py` | Local web server used by `make serve` |
 | `docs/` | Screenshots for this README |
 | `scratch/` | Ignored by git; for local reference clones |
 
 ## Known limitations
 
-- No touch controls yet, so phones and tablets need a keyboard or gamepad.
+- Touch controls have been tested only on an Android phone, in a
+  Chromium-based browser. iPhone and iPad are untested.
+- iPhone browsers have no fullscreen mode for web pages and do not support
+  vibration, so the Fullscreen button does nothing there and the vibration
+  setting is hidden.
+- Gamepads are supported by the SDL2 port but have not been tested in the
+  browser.
 - The `Cl16` colour table used for some particle colours is missing from the
   data file. The SDL port generates a stand-in.
 - The original credits picture uses QuickDraw text commands, so the SDL port
