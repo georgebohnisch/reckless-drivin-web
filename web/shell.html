@@ -23,8 +23,11 @@
     #status { font-size: 18px; }
     #bar { width: min(320px, 70%); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
     #bar > div { height: 100%; width: 0; background: #ffb000; transition: width .2s; }
-    #keys { color: #aaa; font-size: 13px; max-width: 520px; }
-    #keys kbd { background: #333; border-radius: 3px; padding: 1px 5px; font-family: inherit; }
+    #keys { color: #e6e6e6; font-size: 14px; line-height: 2; max-width: 560px; padding: 12px 18px;
+      background: rgba(17, 17, 17, .92); border: 1px solid #3a3a3a; border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+    #keys kbd { background: #3a3a3a; color: #fff; border: 1px solid #555; border-bottom-width: 2px;
+      border-radius: 4px; padding: 1px 6px; font-family: inherit; }
     /* Toolbar: centered in the start overlay, then tucked into the lower
        right corner once the game is running. */
     #toolbar { display: flex; gap: 10px; justify-content: center; }
