@@ -109,6 +109,7 @@
       onGameExit: () => {
         overlay.classList.remove('hidden');
         statusEl.textContent = 'Thanks for playing. Click to play again.';
+        document.getElementById('bar').style.display = 'none';
         overlay.onclick = () => location.reload();
       },
       onAbort: (what) => {
