@@ -124,8 +124,6 @@ Every change to the vendored code is guarded by `#ifdef __EMSCRIPTEN__`, so
 - SDL2 port: Copyright (c) 2026 Darren Cohen, MIT License,
   [DarrCoh/reckless-drivin-sdl](https://github.com/DarrCoh/reckless-drivin-sdl).
 - LZRW3-A decompressor: Ross Williams, public domain.
-- Web port: George Böhnisch. This includes the Emscripten build, the per-frame
-  yield to the browser, stopping the game clock in hidden tabs, IndexedDB saves
-  and the page shell.
+- Web port: George Böhnisch.
 
 The full license text is in `game/LICENSE`.
