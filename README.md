@@ -1,4 +1,4 @@
-# Reckless Drivin' for the web
+# Reckless Drivin' for the Web
 
 Reckless Drivin' running in the browser. It is the 2000 Mac shareware game by
 Jonas Echterhoff, built from his original C source and game data, compiled to
