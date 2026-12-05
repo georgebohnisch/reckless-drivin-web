@@ -108,12 +108,6 @@ Every change to the vendored code is guarded by `#ifdef __EMSCRIPTEN__`, so
 | `docs/` | Screenshots for this README |
 | `scratch/` | Ignored by git; for local reference clones |
 
-## Branches
-
-- `main`: the current web version.
-- `sdl`: the SDL2-based port, kept separate so it can be compared later with a
-  version that uses a hand-written WebGL renderer.
-
 ## Known limitations
 
 - No touch controls yet, so phones and tablets need a keyboard or gamepad.
