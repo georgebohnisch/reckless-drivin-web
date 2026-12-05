@@ -1,63 +1,137 @@
 # Reckless Drivin' for the web
 
-A browser version of **Reckless Drivin'**, the 2000 Mac shareware game by Jonas
-Echterhoff. It runs the original C game code (physics, AI, software renderer)
-compiled to WebAssembly with Emscripten, on top of
-[DarrCoh/reckless-drivin-sdl](https://github.com/DarrCoh/reckless-drivin-sdl).
+Reckless Drivin' running in the browser. It is the 2000 Mac shareware game by
+Jonas Echterhoff, built from his original C source and game data, compiled to
+WebAssembly with Emscripten.
 
-This is the `sdl` branch: the faithful port through SDL2. A hand-written WebGL
-renderer may be compared against it later on another branch.
+<p>
+  <img src="docs/screenshot-menu.png" width="400" alt="Main menu">
+  <img src="docs/screenshot-race.png" width="400" alt="Racing on level 1">
+</p>
+
+All 10 levels, every menu screen, high scores, preferences, key remapping and
+gamepad support carry over from the SDL2 port this is built on. The game logic
+and renderer are the original C code, so the physics and graphics match the
+original game.
 
 ## Play locally
 
+The build needs the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html)
+(`emcc` on your `PATH`) and `make`. Python 3 is used for the local web server.
+
 ```sh
-brew install emscripten      # or install the emsdk: https://emscripten.org/docs/getting_started/downloads.html
-make                         # builds dist/
-make serve                   # http://localhost:8080
+brew install emscripten   # macOS; on other systems install the emsdk
+make                      # builds dist/
+make serve                # serves dist/ at http://localhost:8080
 ```
 
-`dist/` must be served over HTTP; opening `index.html` from disk will not load
-the game data. `make debug` builds with assertions and heap checks.
+Open http://localhost:8080. `dist/` has to be served over HTTP: opening
+`dist/index.html` straight from disk will not load the game data.
 
-Controls: arrows drive, Shift kickdown, Space brake, Z mine, X missile, P pause,
-Esc abandons the race, F or F11 toggles fullscreen. Shift+Enter on the main menu
-opens the level and vehicle select. Gamepads work through the browser Gamepad API.
+The first build downloads the SDL2 port for Emscripten and takes a minute or two.
+Later builds take about 20 seconds.
 
-## Layout
-
-| Path | What |
+| Target | Result |
 | --- | --- |
-| `game/src`, `game/include` | Game code vendored from DarrCoh/reckless-drivin-sdl at `294836c` (see `game/UPSTREAM.md`) |
-| `game/src/web.c` | Browser integration: per-frame yield, suspended-tab clock, save sync |
-| `assets/Data` | The original game data (Mac resource fork: packs, sprites, sounds, levels, menu pictures) |
-| `web/shell.html` | The page around the canvas: scaling, start overlay, fullscreen |
-| `web/pre.js` | Mounts IndexedDB storage at `/save` before the game starts |
-| `web/about.html` | Credits and license, copied into `dist/` |
-| `scratch/` | Gitignored. Reference clones of the upstream repositories |
+| `make` | Optimised build (`-O3`, LTO) into `dist/` |
+| `make debug` | Build with assertions and heap checks (`-sASSERTIONS=2 -sSAFE_HEAP=1`) |
+| `make serve` | Serves `dist/` on port 8080 |
+| `make clean` | Removes `dist/` |
 
-## How the web port works
+## Controls
 
-- **Asyncify.** The original game runs its own blocking loops (menus, pause,
-  fades, the race). Built with `-sASYNCIFY`, those loops suspend at each
-  presented frame (`Web_WaitFrame`, which waits for `requestAnimationFrame`)
-  and at each `SDL_Delay`, so the tab never freezes.
-- **Timing.** Physics stays at the original fixed 60 Hz. When the tab is hidden
-  the game clock is frozen, so the race does not jump ahead on return.
-- **Rendering.** The C code draws a 640x480 ARGB1555 frame on the CPU; SDL
-  uploads it to a WebGL texture and the page scales the canvas with crisp pixels.
-- **Audio.** DarrCoh's 18-channel mixer runs as an SDL audio callback on Web
-  Audio. Browsers keep audio suspended until the first click or key press.
+| Action | Key |
+| --- | --- |
+| Accelerate / brake / steer | Arrow keys |
+| Kickdown | Left Shift |
+| Handbrake | Space |
+| Drop mine | Z |
+| Fire missile | X |
+| Pause | P |
+| Abandon race | Esc |
+| Fullscreen | F or F11 |
+| Level and vehicle select | Shift+Enter on the main menu |
+
+Driving keys can be remapped in Preferences. Gamepads work through the browser
+Gamepad API. The menus also work with the mouse.
+
+## Hosting
+
+`dist/` is a static site: `index.html`, `index.js`, `index.wasm`, `index.data`
+(the game data, 5.8 MB), `about.html` and `icon.png`. Any static host works,
+for example GitHub Pages, Netlify or Cloudflare Pages. Serve `.wasm` as
+`application/wasm`, and enable gzip or Brotli if the host offers it.
+
+## How it works
+
+- **Game code.** `game/` holds the C source vendored from
+  [DarrCoh/reckless-drivin-sdl](https://github.com/DarrCoh/reckless-drivin-sdl)
+  at commit `294836c`. That port replaced the classic Mac OS APIs (DrawSprocket,
+  InputSprocket, Sound Manager, Resource Manager) with SDL2. Emscripten's SDL2
+  port maps it to a canvas, WebGL, Web Audio, DOM input events and the Gamepad API.
+- **Game data.** `assets/Data` is the original resource file: LZRW3-A
+  compressed packs of sprites, textures, sounds and levels, plus the menu
+  pictures. It is loaded into Emscripten's virtual file system and decoded at
+  startup, exactly as the native game does it.
+- **Blocking loops.** The original code runs its own loops for menus, pause,
+  fades and the race. The build uses Asyncify (`-sASYNCIFY`), and
+  `game/src/web.c` yields to the browser once per presented frame by waiting
+  for `requestAnimationFrame`. `SDL_Delay` also yields.
+- **Timing.** Physics runs at the original fixed 60 Hz. While the tab is hidden
+  the game clock is stopped, so the race does not jump ahead when you come back.
+- **Rendering.** The game draws each 640x480 frame on the CPU in 16-bit colour.
+  SDL uploads it as one WebGL texture, and the page scales the canvas with crisp
+  pixels.
+- **Audio.** The port's 18-channel software mixer runs in an SDL audio callback.
+  Browsers keep audio off until the first click or key press, so the start
+  screen asks for one.
 - **Saves.** Preferences, key bindings, high scores and lap records are written
-  to `/save/Preferences` and synced to IndexedDB, per browser.
-- **Registration.** Levels 4 to 10 are decrypted with the free key the author
-  published when the game became freeware (name `Free`, code `B3FB09B1EB`).
+  to `/save/Preferences` and synced to IndexedDB. Saves are per browser.
+- **Registration.** Levels 4 to 10 are encrypted in the data file. They are
+  unlocked with the free key the author published when the game became
+  freeware (name `Free`, code `B3FB09B1EB`).
+
+Every change to the vendored code is guarded by `#ifdef __EMSCRIPTEN__`, so
+`game/` still builds natively. `git log -- game/` lists them.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `game/src`, `game/include` | Game code (see `game/UPSTREAM.md`) |
+| `game/src/web.c` | Browser integration: per-frame yield, hidden-tab clock, save sync |
+| `assets/Data` | Original game data |
+| `assets/icon.png` | Page icon |
+| `web/shell.html` | The page: canvas scaling, start overlay, fullscreen, buttons |
+| `web/pre.js` | Mounts IndexedDB storage at `/save` before the game starts |
+| `web/about.html` | Credits and license page |
+| `docs/` | Screenshots for this README |
+| `scratch/` | Ignored by git; for local reference clones |
+
+## Branches
+
+- `main`: the current web version.
+- `sdl`: the SDL2-based port, kept separate so it can be compared later with a
+  version that uses a hand-written WebGL renderer.
+
+## Known limitations
+
+- No touch controls yet, so phones and tablets need a keyboard or gamepad.
+- The `Cl16` colour table used for some particle colours is missing from the
+  data file. The SDL port generates a stand-in.
+- The original credits picture uses QuickDraw text commands, so the SDL port
+  draws its own credits screen in a bitmap font.
 
 ## Credits and license
 
-- Original game and data: Copyright (c) 2000 Jonas Echterhoff, MIT License
-  ([jechter/RecklessDrivin](https://github.com/jechter/RecklessDrivin)).
-- SDL2 port: Copyright (c) 2026 Darren Cohen, MIT License.
+- Original game, source code and data: Copyright (c) 2000 Jonas Echterhoff,
+  released under the MIT License at
+  [jechter/RecklessDrivin](https://github.com/jechter/RecklessDrivin).
+- SDL2 port: Copyright (c) 2026 Darren Cohen, MIT License,
+  [DarrCoh/reckless-drivin-sdl](https://github.com/DarrCoh/reckless-drivin-sdl).
 - LZRW3-A decompressor: Ross Williams, public domain.
-- Web port: George Böhnisch ([georgebohnisch/reckless-drivin-web](https://github.com/georgebohnisch/reckless-drivin-web)): Emscripten build, per-frame yield to the browser, game clock stopped in hidden tabs, IndexedDB saves, and the page shell.
+- Web port: George Böhnisch. This includes the Emscripten build, the per-frame
+  yield to the browser, stopping the game clock in hidden tabs, IndexedDB saves
+  and the page shell.
 
-See `game/LICENSE` for the full license text.
+The full license text is in `game/LICENSE`.
