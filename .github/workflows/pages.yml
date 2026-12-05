@@ -41,6 +41,11 @@ jobs:
               with open(path, "w") as f:
                   f.write(text.replace("</head>", tag + "</head>", 1))
           PY
+      - name: Add search and link-preview tags (only when the SITE_URL variable is set)
+        if: ${{ vars.SITE_URL != '' }}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 .github/scripts/seo.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
