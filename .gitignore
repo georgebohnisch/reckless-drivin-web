@@ -1,0 +1,7 @@
+# Reference clones of upstream repositories (investigation only)
+scratch/
+# Build output
+build/
+dist/
+node_modules/
+.DS_Store
