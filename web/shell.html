@@ -10,9 +10,10 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: #111; color: #ddd;
       font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
-    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-    #frame { position: relative; aspect-ratio: 4 / 3; width: min(100vw, calc(100vh * 4 / 3));
-      max-height: 100vh; background: #000; }
+    #stage { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px;
+      align-items: center; justify-content: center; }
+    #frame { position: relative; aspect-ratio: 4 / 3; width: min(100vw, calc((100vh - 64px) * 4 / 3));
+      background: #000; }
     #canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated;
       image-rendering: crisp-edges; outline: none; }
     #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px;
@@ -25,12 +26,10 @@
     #bar > div { height: 100%; width: 0; background: #ffb000; transition: width .2s; }
     #keys { color: #aaa; font-size: 13px; max-width: 520px; }
     #keys kbd { background: #333; border-radius: 3px; padding: 1px 5px; font-family: inherit; }
-    #toolbar { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 8px; opacity: .35;
-      transition: opacity .2s; }
-    #toolbar:hover { opacity: 1; }
-    #toolbar button, #toolbar a { background: #222; color: #ddd; border: 1px solid #444; border-radius: 4px;
-      padding: 5px 10px; font: inherit; cursor: pointer; text-decoration: none; }
-    :fullscreen #toolbar { display: none; }
+    #toolbar { display: flex; gap: 10px; justify-content: center; }
+    #toolbar button, #toolbar a { background: #222; color: #ddd; border: 1px solid #555; border-radius: 6px;
+      padding: 8px 16px; font: inherit; font-size: 15px; cursor: pointer; text-decoration: none; }
+    #toolbar button:hover, #toolbar a:hover { background: #333; border-color: #ffb000; color: #fff; }
   </style>
 </head>
 <body>
@@ -49,10 +48,10 @@
         </div>
       </div>
     </div>
-  </div>
-  <div id="toolbar">
-    <button id="fs" type="button" title="Fullscreen (F)">Fullscreen</button>
-    <a href="about.html" target="_blank" rel="noopener">About &amp; credits</a>
+    <div id="toolbar">
+      <button id="fs" type="button" title="Fullscreen (F)">Fullscreen</button>
+      <a href="about.html" target="_blank" rel="noopener">About &amp; credits</a>
+    </div>
   </div>
   <script>
     const overlay = document.getElementById('overlay');
