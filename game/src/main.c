@@ -37,6 +37,7 @@
 #include "interface.h"
 #include "screen.h"
 #include "error.h"
+#include "web.h"
 
 /* ---- Global variables expected by the original game code ---- */
 
@@ -303,5 +304,6 @@ int main(int argc, char *argv[])
     }
 
     GameExit();
+    Web_NotifyExit();
     return 0;
 }

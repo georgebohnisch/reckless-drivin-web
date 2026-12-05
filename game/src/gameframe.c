@@ -1,4 +1,7 @@
 #include <stdio.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include "compat.h"
 #include "objects.h"
 #include "renderframe.h"
@@ -65,6 +68,11 @@ static inline void CheckTimeSkip()
 	do{
 		curMS=GetMSTime()-gStartMS;
 		optFrameCount=curMS*kCalcFPMS;
+#ifdef __EMSCRIPTEN__
+		/* Sleep instead of spinning: a busy-wait would block the browser. */
+		if(gFrameCount>optFrameCount)
+			emscripten_sleep(1);
+#endif
 	}while(gFrameCount>optFrameCount);
 }
 

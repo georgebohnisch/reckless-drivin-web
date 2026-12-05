@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reckless Drivin'</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #111; color: #ddd;
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #frame { position: relative; aspect-ratio: 4 / 3; width: min(100vw, calc(100vh * 4 / 3));
+      max-height: 100vh; background: #000; }
+    #canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated;
+      image-rendering: crisp-edges; outline: none; }
+    #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px;
+      align-items: center; justify-content: center; background: rgba(0,0,0,.82); cursor: pointer;
+      text-align: center; padding: 24px; }
+    #overlay.hidden { display: none; }
+    #overlay h1 { margin: 0; font-size: clamp(28px, 6vw, 56px); letter-spacing: .02em; color: #ffb000; }
+    #status { font-size: 18px; }
+    #bar { width: min(320px, 70%); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+    #bar > div { height: 100%; width: 0; background: #ffb000; transition: width .2s; }
+    #keys { color: #aaa; font-size: 13px; max-width: 520px; }
+    #keys kbd { background: #333; border-radius: 3px; padding: 1px 5px; font-family: inherit; }
+    #toolbar { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 8px; opacity: .35;
+      transition: opacity .2s; }
+    #toolbar:hover { opacity: 1; }
+    #toolbar button, #toolbar a { background: #222; color: #ddd; border: 1px solid #444; border-radius: 4px;
+      padding: 5px 10px; font: inherit; cursor: pointer; text-decoration: none; }
+    :fullscreen #toolbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="frame">
+      <canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+      <div id="overlay">
+        <h1>Reckless Drivin'</h1>
+        <div id="status">Loading&hellip;</div>
+        <div id="bar"><div></div></div>
+        <div id="keys">
+          <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd> drive &middot;
+          <kbd>Shift</kbd> kickdown &middot; <kbd>Space</kbd> brake &middot;
+          <kbd>Z</kbd> mine &middot; <kbd>X</kbd> missile &middot; <kbd>P</kbd> pause &middot;
+          <kbd>Esc</kbd> quit race &middot; <kbd>F</kbd> fullscreen
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toolbar">
+    <button id="fs" type="button" title="Fullscreen (F)">Fullscreen</button>
+    <a href="about.html" target="_blank" rel="noopener">About &amp; credits</a>
+  </div>
+  <script>
+    const overlay = document.getElementById('overlay');
+    const statusEl = document.getElementById('status');
+    const barEl = document.querySelector('#bar > div');
+    const canvas = document.getElementById('canvas');
+    const frame = document.getElementById('frame');
+    let ready = false;
+
+    function resumeAudio() {
+      const ctx = window.Module && Module.SDL2 && Module.SDL2.audioContext;
+      if (ctx && ctx.state !== 'running') ctx.resume();
+    }
+    function toggleFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+    }
+    function start() {
+      if (!ready) return;
+      overlay.classList.add('hidden');
+      resumeAudio();
+      canvas.focus();
+    }
+
+    overlay.addEventListener('click', start);
+    document.getElementById('fs').addEventListener('click', () => { toggleFullscreen(); canvas.focus(); });
+    // Browsers keep audio suspended until a user gesture; resume on any input.
+    ['pointerdown', 'keydown', 'touchstart'].forEach((t) =>
+      window.addEventListener(t, resumeAudio, { capture: true }));
+    window.addEventListener('keydown', (e) => {
+      if (!overlay.classList.contains('hidden') && ready && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); start(); return;
+      }
+      if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen();
+      if (e.code === 'F11') { e.preventDefault(); toggleFullscreen(); }
+    }, { capture: true });
+
+    var Module = {
+      canvas: canvas,
+      print: (t) => console.log(t),
+      printErr: (t) => console.log(t),
+      setStatus: (text) => {
+        if (!text) return;
+        const m = text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
+        if (m) barEl.style.width = (100 * m[1] / m[2]) + '%';
+        statusEl.textContent = text.replace(/\(.*\)/, '').trim() || 'Loading…';
+      },
+      monitorRunDependencies: () => {},
+      onRuntimeInitialized: () => {
+        ready = true;
+        barEl.style.width = '100%';
+        statusEl.textContent = 'Click or press Enter to start';
+      },
+      onGameExit: () => {
+        overlay.classList.remove('hidden');
+        statusEl.textContent = 'Thanks for playing. Click to play again.';
+        overlay.onclick = () => location.reload();
+      },
+      onAbort: (what) => {
+        overlay.classList.remove('hidden');
+        statusEl.textContent = 'The game stopped with an error: ' + what;
+      },
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

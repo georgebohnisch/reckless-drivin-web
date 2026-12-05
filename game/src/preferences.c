@@ -5,6 +5,7 @@
 #include "platform.h"
 #include "textrender.h"
 #include "error.h"
+#include "web.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -13,7 +14,13 @@ tPrefs gPrefs;
 static const char *GetPrefsPath(void)
 {
     static char path[512];
-    char* prefDir = SDL_GetPrefPath("DarrCoh", "RecklessDrivin");
+    char* prefDir;
+    /* Web: saves live in an IndexedDB-backed directory mounted by the page. */
+    if (Web_SaveDir()) {
+        snprintf(path, sizeof(path), "%sPreferences", Web_SaveDir());
+        return path;
+    }
+    prefDir = SDL_GetPrefPath("DarrCoh", "RecklessDrivin");
     if (prefDir) {
         snprintf(path, sizeof(path), "%sPreferences", prefDir);
         SDL_free(prefDir);
@@ -112,6 +119,7 @@ void WritePrefs(int reset)
     {
         fwrite(&gPrefs, 1, sizeof(tPrefs), f);
         fclose(f);
+        Web_SyncSaves();
     }
 }
 

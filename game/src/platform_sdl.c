@@ -19,6 +19,7 @@
 
 #include "platform.h"
 #include "preferences.h"
+#include "web.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -53,9 +54,17 @@ void Platform_InitScreen(void)
         int winH = gPrefs.unused[2] | (gPrefs.unused[3] << 8);
         if (!winW) winW = SCREEN_WIDTH;
         if (!winH) winH = SCREEN_HEIGHT;
+#ifdef __EMSCRIPTEN__
+        /* The canvas keeps the native 640x480 size; the page scales it with
+         * CSS, and fullscreen is handled by the page, not by SDL. */
+        Uint32 flags = SDL_WINDOW_SHOWN;
+        winW = SCREEN_WIDTH;
+        winH = SCREEN_HEIGHT;
+#else
         Uint32 flags = SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
         if (gPrefs.unused[4])
             flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+#endif
         sWindow = SDL_CreateWindow(
             "Reckless Drivin'",
             SDL_WINDOWPOS_CENTERED,
@@ -115,6 +124,11 @@ void Platform_ShutdownScreen(void)
 
 void Platform_ToggleFullscreen(void)
 {
+#ifdef __EMSCRIPTEN__
+    /* Browsers only allow fullscreen from a user gesture handler; the page
+     * handles F11 and its fullscreen button itself. */
+    return;
+#endif
     if (!sWindow) return;
     Uint32 flags = SDL_GetWindowFlags(sWindow);
     if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) {
@@ -196,6 +210,9 @@ void Platform_ScaleToFitWindow(void)
 
     SDL_RenderCopy(sRenderer, sTexture, NULL, &dst);
     SDL_RenderPresent(sRenderer);
+    /* Web: every presented frame yields to the browser until the next
+     * animation frame, so the original blocking loops never freeze the tab. */
+    Web_WaitFrame();
 }
 
 void Platform_FadeScreen(int fade)
@@ -987,10 +1004,14 @@ UInt64 Platform_GetMicroseconds(void)
      * formula which is safe as long as the counter value hasn't been running
      * for centuries (which it hasn't -- SDL counters reset on boot).
      */
+    UInt64 us;
     if (freq >= 1000000ULL && (freq % 1000000ULL) == 0) {
-        return counter / (freq / 1000000ULL);
+        us = counter / (freq / 1000000ULL);
+    } else {
+        us = (counter * 1000000ULL) / freq;
     }
-    return (counter * 1000000ULL) / freq;
+    /* Web: freeze the game clock while the browser tab was suspended. */
+    return us - Web_SuspendedMicroseconds();
 }
 
 /* ========================================================================= */
