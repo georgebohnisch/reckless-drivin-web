@@ -58,5 +58,6 @@ opens the level and vehicle select. Gamepads work through the browser Gamepad AP
   ([jechter/RecklessDrivin](https://github.com/jechter/RecklessDrivin)).
 - SDL2 port: Copyright (c) 2026 Darren Cohen, MIT License.
 - LZRW3-A decompressor: Ross Williams, public domain.
+- Web port: George Böhnisch ([georgebohnisch/reckless-drivin-web](https://github.com/georgebohnisch/reckless-drivin-web)).
 
 See `game/LICENSE` for the full license text.
