@@ -4,6 +4,7 @@ Reckless Drivin' running in the browser. It is the 2000 Mac shareware game by
 Jonas Echterhoff, built from his original C source and game data, compiled to
 WebAssembly with Emscripten.
 
+## Play on the Web
 Play it at [www.recklessdrivin.com](https://www.recklessdrivin.com).
 
 <p>
