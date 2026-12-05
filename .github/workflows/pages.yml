@@ -25,6 +25,22 @@ jobs:
           actions-cache-folder: emsdk-cache
       - name: Build
         run: make
+      - name: Add GoatCounter (only when the GOATCOUNTER_URL variable is set)
+        if: ${{ vars.GOATCOUNTER_URL != '' }}
+        env:
+          GOATCOUNTER_URL: ${{ vars.GOATCOUNTER_URL }}
+        run: |
+          python3 - <<'PY'
+          import html, os
+          tag = ('<script data-goatcounter="%s" async src="https://gc.zgo.at/count.js"></script>'
+                 % html.escape(os.environ["GOATCOUNTER_URL"]))
+          for path in ("dist/index.html", "dist/about.html"):
+              with open(path) as f:
+                  text = f.read()
+              assert "</body>" in text, path
+              with open(path, "w") as f:
+                  f.write(text.replace("</body>", tag + "</body>", 1))
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

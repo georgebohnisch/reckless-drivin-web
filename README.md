@@ -64,6 +64,10 @@ Gamepad API. The menus also work with the mouse.
 for example GitHub Pages, Netlify or Cloudflare Pages. Serve `.wasm` as
 `application/wasm`, and enable gzip or Brotli if the host offers it.
 
+The deploy workflow adds a GoatCounter script to the published pages when the
+repository variable `GOATCOUNTER_URL` is set. The source and local builds
+contain no tracking.
+
 ## How it works
 
 - **Game code.** `game/` holds the C source vendored from
