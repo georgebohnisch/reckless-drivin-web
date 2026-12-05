@@ -170,4 +170,4 @@ Every change to the vendored code is guarded by `#ifdef __EMSCRIPTEN__`, so
 - LZRW3-A decompressor: Ross Williams, public domain.
 - Web port: George Böhnisch.
 
-The full license text is in `game/LICENSE`.
+The full license text is in `LICENSE`.
